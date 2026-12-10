@@ -1,0 +1,496 @@
+/* ==========================================================================
+   Project Pulse — dashboard styles
+   Owner: Designer. Styles the markup contract in docs/project-pulse-plan.md.
+   All text/background pairs below are chosen for ≥ 4.5:1 contrast (most ≥ 7:1).
+   ========================================================================== */
+
+/* ---------- Design tokens ---------- */
+:root {
+  color-scheme: light;
+
+  /* Surfaces & text */
+  --color-page: #f3f5fa;
+  --color-page-accent: #e7ebf7;
+  --color-surface: #ffffff;
+  --color-text: #1b2333;          /* on white ≈ 15.6:1 */
+  --color-text-muted: #4a5568;    /* on white ≈ 7.5:1 */
+  --color-border: #d9dee8;
+  --color-brand: #4338ca;         /* indigo-700, on white ≈ 8.6:1 */
+  --color-brand-soft: #eef0ff;
+  --color-focus: #2563eb;
+
+  /* Status badges (soft fill + dark text) */
+  --status-on-track-bg: #dcfce7;   --status-on-track-fg: #14532d;   --status-on-track-bd: #86efac;
+  --status-at-risk-bg: #fef3c7;    --status-at-risk-fg: #78350f;    --status-at-risk-bd: #fcd34d;
+  --status-blocked-bg: #fee2e2;    --status-blocked-fg: #7f1d1d;    --status-blocked-bd: #fca5a5;
+  --status-completed-bg: #dbeafe;  --status-completed-fg: #1e3a8a;  --status-completed-bd: #93c5fd;
+  --status-unknown-bg: #f1f5f9;    --status-unknown-fg: #334155;    --status-unknown-bd: #cbd5e1;
+
+  /* Priority (outlined badge + card accent) */
+  --priority-high: #be123c;        /* accent bar */
+  --priority-high-fg: #9f1239;     /* text on white ≈ 8:1 */
+  --priority-medium: #d97706;
+  --priority-medium-fg: #854d0e;   /* ≈ 7:1 */
+  --priority-low: #0d9488;
+  --priority-low-fg: #115e59;      /* ≈ 7.6:1 */
+  --priority-unknown: #94a3b8;
+  --priority-unknown-fg: #475569;  /* ≈ 7.5:1 */
+
+  /* Messages */
+  --message-info-bg: #eef2ff;      --message-info-fg: #312e81;      --message-info-bd: #6366f1;
+  --message-error-bg: #fef2f2;     --message-error-fg: #7f1d1d;     --message-error-bd: #dc2626;
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-display: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem);
+  --leading: 1.55;
+
+  /* Spacing, shape, depth */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 10px 20px -6px rgba(15, 23, 42, 0.12);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.10), 0 20px 32px -8px rgba(15, 23, 42, 0.16);
+  --transition: 160ms ease;
+
+  --content-max: 76rem;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The `hidden` attribute must always win over component display rules. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading);
+  color: var(--color-text);
+  background:
+    radial-gradient(60rem 30rem at 0% -10%, var(--color-page-accent), transparent 70%),
+    var(--color-page);
+  overflow-x: hidden; /* safety net; layout itself never exceeds viewport */
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+/* Generic visible focus for any interactive element the Coder may add. */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- Dashboard shell ---------- */
+.dashboard {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-4) var(--space-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+@media (min-width: 48rem) {
+  .dashboard {
+    padding: var(--space-7) var(--space-6);
+    gap: var(--space-6);
+  }
+}
+
+/* ---------- Header ---------- */
+.dashboard__header {
+  position: relative;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, #312e81 0%, #4338ca 55%, #6d28d9 100%);
+  color: #ffffff; /* on #312e81–#6d28d9 ≥ 7:1 */
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.dashboard__header::after {
+  /* Decorative pulse ring; purely visual. */
+  content: "";
+  position: absolute;
+  right: -3rem;
+  top: -3rem;
+  width: 12rem;
+  height: 12rem;
+  border-radius: 50%;
+  border: 1.5rem solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+@media (min-width: 48rem) {
+  .dashboard__header {
+    padding: var(--space-6) var(--space-6);
+  }
+}
+
+.dashboard__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.dashboard__title::before {
+  /* Decorative "pulse" dot beside the title. */
+  content: "";
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: #86efac;
+  box-shadow: 0 0 0 0.35rem rgba(134, 239, 172, 0.25);
+}
+
+.dashboard__subtitle {
+  margin-top: var(--space-2);
+  max-width: 60ch;
+  font-size: var(--text-lg);
+  color: #e0e7ff; /* on header gradient ≥ 7:1 */
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Summary ---------- */
+.dashboard__summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--space-3);
+}
+
+@media (min-width: 48rem) {
+  .dashboard__summary {
+    gap: var(--space-4);
+  }
+}
+
+.summary-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-brand);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.summary-stat__value {
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.summary-stat__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Optional per-stat accents if the Coder adds modifiers (graceful if absent). */
+.summary-stat--at-risk   { border-top-color: var(--priority-medium); }
+.summary-stat--blocked   { border-top-color: var(--message-error-bd); }
+.summary-stat--on-track  { border-top-color: #16a34a; }
+.summary-stat--completed { border-top-color: #2563eb; }
+
+/* ---------- Status / loading / empty / error message ---------- */
+.dashboard__message,
+.dashboard__noscript {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  border-left: 5px solid var(--message-info-bd);
+  background: var(--message-info-bg);
+  color: var(--message-info-fg);
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+  overflow-wrap: anywhere;
+}
+
+.dashboard__message--error,
+.dashboard__noscript {
+  background: var(--message-error-bg);
+  color: var(--message-error-fg);
+  border-color: #fecaca;
+  border-left-color: var(--message-error-bd);
+}
+
+.dashboard__message--error {
+  font-weight: 600;
+}
+
+/* ---------- Main + grid ---------- */
+.dashboard__main {
+  min-width: 0;
+}
+
+.project-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+@media (min-width: 48rem) {
+  .project-grid {
+    gap: var(--space-5);
+  }
+}
+
+.project-grid > li {
+  display: flex;   /* lets cards in a row share height without fixed heights */
+  min-width: 0;
+}
+
+/* ---------- Project card ---------- */
+.project-card {
+  --card-accent: var(--priority-unknown);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-5);
+  padding-left: calc(var(--space-5) + 2px);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 6px solid var(--card-accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  overflow-wrap: anywhere;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.project-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.project-card:focus-within {
+  box-shadow: var(--shadow-lg), 0 0 0 3px rgba(37, 99, 235, 0.35);
+}
+
+.project-card--priority-high    { --card-accent: var(--priority-high); }
+.project-card--priority-medium  { --card-accent: var(--priority-medium); }
+.project-card--priority-low     { --card-accent: var(--priority-low); }
+.project-card--priority-unknown { --card-accent: var(--priority-unknown); }
+
+.project-card__name {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+.project-card__owner {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.project-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.project-card__summary {
+  color: var(--color-text);
+}
+
+.project-card__activity {
+  margin-top: auto; /* pins activity to card bottom for scannable rows */
+  padding: var(--space-3) var(--space-4);
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-sm);
+}
+
+.project-card__label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted); /* on #f8fafc ≈ 7.2:1 */
+}
+
+.project-card__activity-text {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+/* ---------- Badges (shared) ---------- */
+.status-badge,
+.priority-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  max-width: 100%;
+  padding: 0.25rem 0.7rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  overflow-wrap: anywhere;
+}
+
+/* Status: filled pill with a leading dot. */
+.status-badge {
+  background: var(--status-unknown-bg);
+  color: var(--status-unknown-fg);
+  border-color: var(--status-unknown-bd);
+}
+
+.status-badge::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-badge--on-track {
+  background: var(--status-on-track-bg);
+  color: var(--status-on-track-fg);
+  border-color: var(--status-on-track-bd);
+}
+
+.status-badge--at-risk {
+  background: var(--status-at-risk-bg);
+  color: var(--status-at-risk-fg);
+  border-color: var(--status-at-risk-bd);
+}
+
+.status-badge--blocked {
+  background: var(--status-blocked-bg);
+  color: var(--status-blocked-fg);
+  border-color: var(--status-blocked-bd);
+}
+
+.status-badge--completed {
+  background: var(--status-completed-bg);
+  color: var(--status-completed-fg);
+  border-color: var(--status-completed-bd);
+}
+
+.status-badge--unknown {
+  background: var(--status-unknown-bg);
+  color: var(--status-unknown-fg);
+  border-color: var(--status-unknown-bd);
+  border-style: dashed;
+}
+
+/* Priority: outlined white pill — visually distinct from filled status pills. */
+.priority-badge {
+  background: var(--color-surface);
+  color: var(--priority-unknown-fg);
+  border: 1.5px solid var(--priority-unknown);
+}
+
+.priority-badge--high {
+  color: var(--priority-high-fg);
+  border-color: var(--priority-high);
+}
+
+.priority-badge--medium {
+  color: var(--priority-medium-fg);
+  border-color: var(--priority-medium);
+}
+
+.priority-badge--low {
+  color: var(--priority-low-fg);
+  border-color: var(--priority-low);
+}
+
+.priority-badge--unknown {
+  color: var(--priority-unknown-fg);
+  border-color: var(--priority-unknown);
+  border-style: dashed;
+}
+
+/* ---------- Motion & forced-colors ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .project-card:hover {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .project-card,
+  .summary-stat,
+  .dashboard__message,
+  .status-badge,
+  .priority-badge {
+    border: 1px solid CanvasText;
+  }
+
+  .project-card {
+    border-left-width: 6px;
+  }
+}

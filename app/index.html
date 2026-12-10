@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Pulse</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="dashboard">
+    <header class="dashboard__header">
+      <h1 class="dashboard__title">Project Pulse</h1>
+      <p class="dashboard__subtitle">See who owns each project, how it is going, and what happened recently.</p>
+    </header>
+
+    <section class="dashboard__summary" aria-label="Project summary">
+      <div class="summary-stat">
+        <span class="summary-stat__value" id="summary-total">–</span>
+        <span class="summary-stat__label">Total projects</span>
+      </div>
+      <div class="summary-stat summary-stat--on-track">
+        <span class="summary-stat__value" id="summary-on-track">–</span>
+        <span class="summary-stat__label">On track</span>
+      </div>
+      <div class="summary-stat summary-stat--at-risk">
+        <span class="summary-stat__value" id="summary-at-risk">–</span>
+        <span class="summary-stat__label">At risk</span>
+      </div>
+      <div class="summary-stat summary-stat--blocked">
+        <span class="summary-stat__value" id="summary-blocked">–</span>
+        <span class="summary-stat__label">Blocked</span>
+      </div>
+      <div class="summary-stat summary-stat--completed">
+        <span class="summary-stat__value" id="summary-completed">–</span>
+        <span class="summary-stat__label">Completed</span>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="dashboard__noscript">Project Pulse needs JavaScript to load project data. Please enable JavaScript and reload the page.</p>
+    </noscript>
+
+    <p class="dashboard__message" id="dashboard-message" role="status" aria-live="polite">Loading projects…</p>
+
+    <main class="dashboard__main">
+      <ul class="project-grid" id="project-grid"></ul>
+    </main>
+  </div>
+
+  <script>
+    const DATA_URL = "project-data.json";
+    const NOT_PROVIDED = "Not provided";
+    const KNOWN_STATUSES = ["on-track", "at-risk", "blocked", "completed"];
+    const KNOWN_PRIORITIES = ["high", "medium", "low"];
+    const LAUNCH_HINT = 'Start the "Run Project Pulse Dashboard" launch configuration and open the dashboard from http://localhost.';
+
+    const messageElement = document.getElementById("dashboard-message");
+    const gridElement = document.getElementById("project-grid");
+
+    // Returns the trimmed text value, or "Not provided" when missing or empty.
+    function displayText(value) {
+      if (typeof value !== "string" || value.trim() === "") {
+        return NOT_PROVIDED;
+      }
+      return value.trim();
+    }
+
+    // Converts "At Risk" to "at-risk". Returns "unknown" when the value is not in the allowed list.
+    function toModifier(value, allowedModifiers) {
+      if (typeof value !== "string") {
+        return "unknown";
+      }
+      const modifier = value.trim().toLowerCase().replace(/\s+/g, "-");
+      if (allowedModifiers.includes(modifier)) {
+        return modifier;
+      }
+      return "unknown";
+    }
+
+    function showMessage(text, isError) {
+      messageElement.textContent = text;
+      messageElement.hidden = false;
+      messageElement.classList.toggle("dashboard__message--error", isError);
+    }
+
+    function hideMessage() {
+      messageElement.textContent = "";
+      messageElement.hidden = true;
+      messageElement.classList.remove("dashboard__message--error");
+    }
+
+    function setSummaryValue(elementId, value) {
+      document.getElementById(elementId).textContent = String(value);
+    }
+
+    function renderSummary(projects) {
+      const counts = { "on-track": 0, "at-risk": 0, "blocked": 0, "completed": 0 };
+      for (const project of projects) {
+        const statusModifier = toModifier(project.status, KNOWN_STATUSES);
+        if (statusModifier in counts) {
+          counts[statusModifier] += 1;
+        }
+      }
+      setSummaryValue("summary-total", projects.length);
+      setSummaryValue("summary-on-track", counts["on-track"]);
+      setSummaryValue("summary-at-risk", counts["at-risk"]);
+      setSummaryValue("summary-blocked", counts["blocked"]);
+      setSummaryValue("summary-completed", counts["completed"]);
+    }
+
+    function createElementWithText(tagName, className, text) {
+      const element = document.createElement(tagName);
+      element.className = className;
+      element.textContent = text;
+      return element;
+    }
+
+    function createProjectCard(project) {
+      const statusModifier = toModifier(project.status, KNOWN_STATUSES);
+      const priorityModifier = toModifier(project.priority, KNOWN_PRIORITIES);
+
+      const article = document.createElement("article");
+      article.className = "project-card project-card--priority-" + priorityModifier;
+
+      article.appendChild(createElementWithText("h2", "project-card__name", displayText(project.name)));
+      article.appendChild(createElementWithText("p", "project-card__owner", "Owner: " + displayText(project.owner)));
+
+      const badges = document.createElement("div");
+      badges.className = "project-card__badges";
+      badges.appendChild(createElementWithText(
+        "span",
+        "status-badge status-badge--" + statusModifier,
+        displayText(project.status)
+      ));
+      badges.appendChild(createElementWithText(
+        "span",
+        "priority-badge priority-badge--" + priorityModifier,
+        "Priority: " + displayText(project.priority)
+      ));
+      article.appendChild(badges);
+
+      if (typeof project.summary === "string" && project.summary.trim() !== "") {
+        article.appendChild(createElementWithText("p", "project-card__summary", project.summary.trim()));
+      }
+
+      const activity = document.createElement("div");
+      activity.className = "project-card__activity";
+      activity.appendChild(createElementWithText("span", "project-card__label", "Recent activity"));
+      activity.appendChild(createElementWithText("p", "project-card__activity-text", displayText(project.recentActivity)));
+      article.appendChild(activity);
+
+      const listItem = document.createElement("li");
+      listItem.appendChild(article);
+      return listItem;
+    }
+
+    function renderProjects(projects) {
+      gridElement.replaceChildren();
+      renderSummary(projects);
+
+      if (projects.length === 0) {
+        showMessage("No projects yet. Add a project to project-data.json to see it here.", false);
+        return;
+      }
+
+      for (const project of projects) {
+        const safeProject = project !== null && typeof project === "object" ? project : {};
+        gridElement.appendChild(createProjectCard(safeProject));
+      }
+      hideMessage();
+    }
+
+    async function loadProjects() {
+      let response;
+      try {
+        response = await fetch(DATA_URL);
+      } catch (error) {
+        console.error("Project Pulse: could not fetch project data.", error);
+        showMessage("Error: Could not load project data. If you opened this file directly, the browser blocks loading data. " + LAUNCH_HINT, true);
+        return;
+      }
+
+      if (!response.ok) {
+        showMessage("Error: Could not load project data (HTTP " + response.status + "). Check that project-data.json is in the app folder. " + LAUNCH_HINT, true);
+        return;
+      }
+
+      let data;
+      try {
+        data = await response.json();
+      } catch (error) {
+        console.error("Project Pulse: project-data.json is not valid JSON.", error);
+        showMessage("Error: project-data.json is not valid JSON. Fix the file and reload the page.", true);
+        return;
+      }
+
+      if (data === null || typeof data !== "object" || !Array.isArray(data.projects)) {
+        showMessage('Error: project-data.json must contain a "projects" array. Fix the file and reload the page.', true);
+        return;
+      }
+
+      renderProjects(data.projects);
+    }
+
+    loadProjects();
+  </script>
+</body>
+</html>

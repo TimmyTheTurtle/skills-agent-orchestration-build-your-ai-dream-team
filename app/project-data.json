@@ -1,0 +1,43 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Onboarding Guide",
+      "owner": "Mona",
+      "status": "On Track",
+      "recentActivity": "Merged the first-time setup walkthrough and added screenshots for Codespaces.",
+      "priority": "High",
+      "summary": "A step-by-step guide that helps new contributors make their first pull request."
+    },
+    {
+      "name": "Release Notes Automation",
+      "owner": "Hubot",
+      "status": "At Risk",
+      "recentActivity": "Changelog generator misses labels on squash-merged pull requests; fix in review.",
+      "priority": "Medium",
+      "summary": "Generates release notes automatically from merged pull request labels."
+    },
+    {
+      "name": "Accessibility Audit",
+      "owner": "Ada",
+      "status": "Blocked",
+      "recentActivity": "Waiting on design tokens for high-contrast colors before re-testing badges.",
+      "priority": "High",
+      "summary": "Reviews every page for keyboard access, contrast, and screen reader support."
+    },
+    {
+      "name": "Docs Site Search",
+      "owner": "Octocat",
+      "status": "Completed",
+      "recentActivity": "Shipped full-text search and closed the tracking issue.",
+      "priority": "Low",
+      "summary": "Adds fast search to the documentation site so contributors find answers quickly."
+    },
+    {
+      "name": "Issue Triage Bot",
+      "owner": "Linus",
+      "status": "On Track",
+      "recentActivity": "Added auto-labeling for bug reports and documented the triage workflow.",
+      "priority": "Low"
+    }
+  ]
+}
